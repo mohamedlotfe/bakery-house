@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "@fontsource-variable/readex-pro/wght.css";
+
+/* ---------- Design tokens ---------- */
+@theme {
+  --font-sans: "Readex Pro Variable", system-ui, sans-serif;
+
+  /* Brand colors taken from the Bakery House logo */
+  --color-brand-50: #fbf2f1;
+  --color-brand-100: #f6e2df;
+  --color-brand-200: #edc7c2;
+  --color-brand-600: #a24d53;
+  --color-brand-700: #903f45; /* logo burgundy */
+  --color-brand-800: #74313a;
+  --color-brand-900: #4f2127;
+
+  --color-cream: #fbf5f1;
+  --color-blush: #f4dcd6;
+  --color-ink: #2d1b1e;
+  --color-muted: #6e5659;
+  --color-line: #ecdcd7;
+  --color-success: #2e7a4e;
+  --color-success-bg: #e8f4ec;
+  --color-warning: #8a5a0a;
+  --color-warning-bg: #fdf2dc;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Named text styles (see design system) ---------- */
+@utility heading-1 { font-size: var(--text-6xl); line-height: 1; font-weight: 600; }
+@utility heading-2 { font-size: var(--text-5xl); line-height: 1; font-weight: 600; }
+@utility heading-3 { font-size: var(--text-4xl); line-height: 2.5rem; font-weight: 600; }
+@utility heading-4 { font-size: var(--text-3xl); line-height: 2.25rem; font-weight: 600; }
+@utility heading-5 { font-size: var(--text-2xl); line-height: 2rem; font-weight: 600; }
+@utility heading-6 { font-size: var(--text-xl); line-height: 1.75rem; font-weight: 600; }
+@utility title-1 { font-size: var(--text-xl); line-height: 1.75rem; font-weight: 500; }
+@utility title-2 { font-size: var(--text-lg); line-height: 1.75rem; font-weight: 500; }
+@utility title-3 { font-size: var(--text-base); line-height: 1.5rem; font-weight: 500; }
+@utility title-4 { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 500; }
+@utility title-5 { font-size: var(--text-xs); line-height: 1rem; font-weight: 500; }
+@utility body-1 { font-size: var(--text-base); line-height: 1.5rem; font-weight: 600; }
+@utility body-2 { font-size: var(--text-base); line-height: 1.5rem; font-weight: 500; }
+@utility body-3 { font-size: var(--text-base); line-height: 1.5rem; font-weight: 400; }
+@utility body-4 { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 600; }
+@utility body-5 { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 500; }
+@utility body-6 { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 400; }
+@utility button-lg { font-size: var(--text-lg); line-height: 1.75rem; font-weight: 600; }
+@utility button-md { font-size: var(--text-base); line-height: 1.5rem; font-weight: 600; }
+@utility button-sm { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 600; }
+@utility caption-1 { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 500; }
+@utility caption-2 { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 400; }
+@utility caption-3 { font-size: var(--text-xs); line-height: 1rem; font-weight: 600; }
+@utility caption-4 { font-size: var(--text-xs); line-height: 1rem; font-weight: 500; }
+@utility caption-5 { font-size: var(--text-xs); line-height: 1rem; font-weight: 400; }
+
+/* Arabic script needs more vertical room than Latin at display sizes,
+   otherwise dots and ascenders collide between lines. */
+:lang(ar) :is(.heading-1, .heading-2) { line-height: 1.25; }
+:lang(ar) :is(.heading-3, .heading-4) { line-height: 1.35; }
+
+/* ---------- Base ---------- */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :lang(ar) body { letter-spacing: 0; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 2px; }
+  ::selection { background: var(--color-blush); }
+  /* Keep numbers, phone numbers and references left to right inside Arabic text */
+  .ltr { direction: ltr; unicode-bidi: isolate; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* ---------- Motion helpers ---------- */
+.reveal { opacity: 0; transform: translateY(2rem); transition: opacity 700ms var(--ease-brand), transform 700ms var(--ease-brand); }
+.reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transform: none; transition: opacity 300ms linear; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Native dialog used for bottom sheets */
+dialog.sheet { margin: 0; padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100dvh; width: 100%; height: 100%; }
+dialog.sheet::backdrop { background: rgb(45 27 30 / 0.45); backdrop-filter: blur(2px); }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(1rem) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.animate-sheet { animation: sheet-up 500ms var(--ease-brand); }
+.animate-pop { animation: pop-in 500ms var(--ease-brand); }
+.animate-fade { animation: fade-in 300ms var(--ease-brand); }
