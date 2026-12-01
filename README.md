@@ -2,7 +2,7 @@
 
 Bilingual (Arabic first, English second) landing page, menu and WhatsApp ordering flow for Bakery House, a homemade bakery and dessert brand in Egypt.
 
-Built with Next.js 16 (App Router, static export), Tailwind CSS 4, Zustand and Phosphor icons. The font is Readex Pro, self hosted. One family covers both Arabic and Latin.
+Built with Next.js 16 (App Router, static export), Tailwind CSS 4, Zustand and Phosphor icons. Fonts are self hosted: Lalezar for headings and Alexandria for everything else. Both cover Arabic and Latin and are free for commercial use (SIL Open Font License).
 
 ## Quick start
 

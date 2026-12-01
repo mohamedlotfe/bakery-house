@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/readex-pro/wght.css";
+@import "@fontsource-variable/alexandria/wght.css";
 
 /* Display font for headings: Lalezar (SIL Open Font License, free for commercial use).
    Self hosted from src/app/fonts. License: src/app/fonts/LALEZAR-OFL.txt */
@@ -14,8 +14,8 @@
 
 /* ---------- Design tokens ---------- */
 @theme {
-  --font-sans: "Readex Pro Variable", system-ui, sans-serif;
-  --font-display: "Lalezar", "Readex Pro Variable", system-ui, sans-serif;
+  --font-sans: "Alexandria Variable", system-ui, sans-serif;
+  --font-display: "Lalezar", "Alexandria Variable", system-ui, sans-serif;
 
   /* Brand colors taken from the Bakery House logo */
   --color-brand-50: #fbf2f1;
