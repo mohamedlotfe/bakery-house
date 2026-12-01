@@ -24,7 +24,9 @@ export const useCart = create<CartState>()(
           const existing = s.lines.find((l) => l.key === key);
           if (existing) {
             return {
-              lines: s.lines.map((l) => (l.key === key ? { ...l, qty: Math.min(MAX_QTY, l.qty + qty) } : l)),
+              lines: s.lines.map((l) =>
+                l.key === key ? { ...l, qty: Math.min(MAX_QTY, l.qty + qty) } : l,
+              ),
             };
           }
           return { lines: [...s.lines, { key, productId, selections, qty: clampQty(qty) }] };
@@ -44,7 +46,7 @@ export const useCart = create<CartState>()(
       skipHydration: true,
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ lines: s.lines }),
-      // Drop lines whose product no longer exists on the menu
+      // Drop lines whose product no longer exists on the menu.
       merge: (persisted, current) => {
         const p = persisted as Partial<CartState> | undefined;
         const lines = (p?.lines ?? []).filter((l) => getProduct(l.productId) && l.qty > 0);
