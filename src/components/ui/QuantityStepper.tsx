@@ -10,12 +10,14 @@ type Props = {
   /** when true, decreasing from 1 shows a trash icon and calls onChange(0) */
   removable?: boolean;
   min?: number;
+  /** upper limit, e.g. units left in stock today */
+  max?: number;
   size?: "sm" | "md";
   label?: string;
   className?: string;
 };
 
-export function QuantityStepper({ value, onChange, removable, min = 1, size = "md", label, className }: Props) {
+export function QuantityStepper({ value, onChange, removable, min = 1, max, size = "md", label, className }: Props) {
   const { t, num } = useI18n();
   const atMin = value <= min;
   const showTrash = removable && value <= 1;
@@ -46,7 +48,7 @@ export function QuantityStepper({ value, onChange, removable, min = 1, size = "m
         type="button"
         className={btn}
         onClick={() => onChange(value + 1)}
-        disabled={value >= MAX_QTY}
+        disabled={value >= Math.min(MAX_QTY, max ?? MAX_QTY)}
         aria-label={t.qty.increase}
       >
         <Plus size={18} weight="bold" aria-hidden />

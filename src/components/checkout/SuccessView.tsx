@@ -31,6 +31,7 @@ export function SuccessView() {
         </span>
         <h1 className="heading-5 md:heading-4 text-brand-900">{t.success.title}</h1>
         <p className="max-w-[680px] body-3 text-muted">{t.success.body}</p>
+        <p className="rounded-full bg-success-bg px-3 py-1 caption-1 text-success">{t.success.saved}</p>
       </div>
 
       <div className="mt-8 flex flex-col gap-3">

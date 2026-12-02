@@ -116,6 +116,10 @@ export const en: Dictionary = {
         a: "Message us on WhatsApp as soon as you can, before we start preparing it, and we will see what we can do together.",
       },
       {
+        q: "Why does a product say sold out today?",
+        a: "We bake a limited amount of each product every day so it reaches you fresh. When it runs out the product closes and opens again when the new day starts.",
+      },
+      {
         q: "Do your products contain allergens?",
         a: "Most of our products contain wheat flour, dairy and eggs, and many contain nuts. If you have an allergy, add it in the order notes.",
       },
@@ -147,6 +151,8 @@ export const en: Dictionary = {
     availability: { available: "Available", soldOut: "Sold out today", preorder: "Preorder" },
     noPhoto: "Photo coming soon",
     inCart: "In cart",
+    left: (n: number) => `Only ${n} left`,
+    limitReached: (n: number, name: string) => (n === 0 ? `${name} is sold out today` : `Only ${n} of ${name} left today`),
   },
   product: {
     required: "Required",
@@ -184,6 +190,9 @@ export const en: Dictionary = {
     viewCart: "View cart",
     continueShopping: "Keep shopping",
     removed: (name: string) => `Removed from cart: ${name}`,
+    overStock: (n: number) =>
+      n === 0 ? "Sold out today. Remove it to continue." : `Only ${n} left today. Lower the quantity to continue.`,
+    fixToContinue: "Some items are above what is left today. Adjust them to continue.",
   },
   checkout: {
     title: "Checkout",
@@ -262,6 +271,16 @@ export const en: Dictionary = {
     send: "Send order on WhatsApp",
     shareScreenshot: "Send payment screenshot",
     shareHint: "On your phone you can send the image straight to WhatsApp from here.",
+    sending: "Saving your order",
+    errors: {
+      soldOut: "Sorry, some items sold out while you were ordering. Go back to your cart and adjust the quantities.",
+      tooMany: "This number has reached today's order limit. Message us on WhatsApp and we will sort it out.",
+      invalid: "Some details are not valid. Go back to your details and check them.",
+      network: "We could not save your order. Check your connection and try again.",
+      backToCart: "Back to cart",
+      backToDetails: "Back to details",
+      retry: "Try again",
+    },
   },
   success: {
     title: "One last step: send your payment screenshot",
@@ -282,6 +301,7 @@ export const en: Dictionary = {
       "Wait for our reply confirming payment and delivery time.",
     ],
     notConfirmed: "Your order is not confirmed until Bakery House checks the transfer and replies on WhatsApp.",
+    saved: "Your order is saved and the items are reserved for you.",
     screenshotLost: "The payment screenshot is not saved on this site. Send it from your phone's gallery.",
     noOrderTitle: "No recent order",
     noOrderBody: "Start a new order from the menu.",
@@ -325,7 +345,7 @@ export const en: Dictionary = {
       },
       {
         h: "Where it is kept",
-        p: "This website does not store your order or payment screenshot on any server. Your cart and details are kept on your device only, and the order reaches us when you send it yourself on WhatsApp.",
+        p: "When you send an order, its details (name, mobile, address, items and total) are saved in our order system on Cloudflare so we can prepare it and reserve the items. The payment screenshot is not uploaded to this site; you send it yourself on WhatsApp.",
       },
       {
         h: "WhatsApp",

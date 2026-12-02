@@ -41,6 +41,20 @@ export const business = {
    * Set to false once all prices are confirmed.
    */
   showPlaceholderPriceTag: true,
+
+  /**
+   * Daily stock. Every product can be ordered this many times per day
+   * (Cairo time) unless the admin page sets a different number.
+   * One unit = one product as listed on the menu (a box counts as 1).
+   */
+  stock: {
+    defaultDailyQty: 10,
+    /** Show "only N left" when remaining stock is at or below this. */
+    lowStockThreshold: 3,
+    /** Simple abuse guard: active orders allowed per phone number per day. */
+    maxOrdersPerPhonePerDay: 5,
+    timeZone: "Africa/Cairo",
+  },
 } as const;
 
 export type Business = typeof business;

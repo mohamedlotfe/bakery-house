@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "images": "python3 scripts/prepare_images.py /mnt/user-data/uploads public"
+    "images": "python3 scripts/prepare_images.py /mnt/user-data/uploads public",
+    "preview": "npm run build && wrangler dev",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@fontsource-variable/alexandria": "^5.3.0",
@@ -19,6 +22,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
@@ -29,6 +33,7 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
   }
 }

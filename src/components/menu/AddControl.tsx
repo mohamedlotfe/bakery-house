@@ -4,6 +4,7 @@ import type { Product } from "@/data/menu";
 import { useI18n } from "@/i18n/provider";
 import { lineKey } from "@/lib/pricing";
 import { useCart, useProductQty } from "@/store/cart";
+import { useRemaining } from "@/store/stock";
 import { cn } from "@/lib/cn";
 import { QuantityStepper } from "../ui/QuantityStepper";
 import { useAddProduct } from "./useAddProduct";
@@ -20,10 +21,11 @@ export function AddControl({ product, compact }: { product: Product; compact?: b
   const setQty = useCart((s) => s.setQty);
   const hasOptions = !!product.options?.length;
   const name = product.name[locale];
+  const remaining = useRemaining(product.id);
+  const soldOutToday = remaining === 0 && inCart === 0;
 
-  if (product.availability === "soldOut") {
-    return <span className="caption-4 text-muted">{t.menu.availability.soldOut}</span>;
-  }
+  // The availability badge already says "sold out"; no add control
+  if (product.availability === "soldOut" || soldOutToday) return null;
 
   if (!hasOptions && hydrated && inCart > 0) {
     const key = lineKey(product.id, {});
@@ -32,6 +34,7 @@ export function AddControl({ product, compact }: { product: Product; compact?: b
         size="sm"
         value={inCart}
         removable
+        max={remaining}
         label={`${t.qty.label}: ${name}`}
         onChange={(n) => setQty(key, n)}
       />

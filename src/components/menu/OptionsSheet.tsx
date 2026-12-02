@@ -5,7 +5,9 @@ import { getProduct, type Product } from "@/data/menu";
 import { optionPrices } from "@/data/prices";
 import { useI18n } from "@/i18n/provider";
 import { invalidGroups, unitPrice, type Selections } from "@/lib/pricing";
-import { useCart } from "@/store/cart";
+import { useCart, useProductQty } from "@/store/cart";
+import { useRemaining } from "@/store/stock";
+import { business } from "@/config/business";
 import { useUI } from "@/store/ui";
 import { cn } from "@/lib/cn";
 import { ProductImage } from "../ui/ProductImage";
@@ -48,6 +50,9 @@ function SheetBody({ product, onDone }: { product: Product; onDone: () => void }
   const { href } = useI18n();
   const [selections, setSelections] = useState<Selections>({});
   const [qty, setQty] = useState(1);
+  const remaining = useRemaining(product.id);
+  const inCart = useProductQty(product.id);
+  const room = remaining === undefined ? Infinity : Math.max(0, remaining - inCart);
   const [showErrors, setShowErrors] = useState(false);
   const groups = product.options ?? [];
   const bad = invalidGroups(product, selections);
@@ -66,6 +71,10 @@ function SheetBody({ product, onDone }: { product: Product; onDone: () => void }
   }
 
   function submit() {
+    if (qty > room) {
+      showToast(t.menu.limitReached(Number.isFinite(room) ? room : 0, product.name[locale]));
+      return;
+    }
     if (bad.length) {
       setShowErrors(true);
       const el = bodyRef.current?.querySelector<HTMLElement>(`[data-group="${bad[0]}"]`);
@@ -104,6 +113,9 @@ function SheetBody({ product, onDone }: { product: Product; onDone: () => void }
               <h2 id="sheet-title" className="heading-6 text-brand-900">{product.name[locale]}</h2>
               <p className="body-6 text-muted">{product.description[locale]}</p>
               <p className="body-4 text-brand-800">{price(unitPrice(product))}</p>
+              {Number.isFinite(room) && room <= business.stock.lowStockThreshold && (
+                <p className="caption-3 text-warning">{t.menu.limitReached(room, product.name[locale])}</p>
+              )}
             </div>
           </div>
 
@@ -167,7 +179,7 @@ function SheetBody({ product, onDone }: { product: Product; onDone: () => void }
       </div>
 
       <div className="flex items-center gap-3 border-t border-line bg-cream p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <QuantityStepper value={qty} onChange={(n) => setQty(Math.max(1, n))} />
+        <QuantityStepper value={qty} max={Number.isFinite(room) ? Math.max(1, room) : undefined} onChange={(n) => setQty(Math.max(1, n))} />
         <Button className={cn("flex-1", bad.length > 0 && "opacity-80")} onClick={submit}>
           <span>{t.product.addToCart}</span>
           <span aria-hidden>·</span>

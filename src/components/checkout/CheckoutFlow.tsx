@@ -1,18 +1,21 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Basket, Info, Paperclip, WarningCircle, WhatsappLogo } from "@phosphor-icons/react";
 import { business } from "@/config/business";
 import { useI18n } from "@/i18n/provider";
-import { createOrder, generateOrderRef } from "@/lib/order";
+import { generateOrderRef } from "@/lib/order";
 import { formatE164, formatLocal, validateEgyptianMobile } from "@/lib/phone";
 import { computeTotals, priceLines } from "@/lib/pricing";
 import { validateDetails, type DetailsErrors } from "@/lib/validation";
 import { useCart } from "@/store/cart";
 import { useCheckout, type Step } from "@/store/checkout";
 import { useUI } from "@/store/ui";
+import { useStock } from "@/store/stock";
+import { overStock } from "@/lib/stock";
+import { placeOrder, type ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { Button, ButtonLink, buttonClass } from "../ui/Button";
+import { Button, ButtonLink } from "../ui/Button";
 import { CopyButton } from "../ui/CopyButton";
 import { LineItem } from "./LineItem";
 import { Totals } from "./Totals";
@@ -28,6 +31,8 @@ export function CheckoutFlow() {
   const checkoutReady = useCheckout((s) => s.hydrated);
   const lines = useCart((s) => s.lines);
   const step = useCheckout((s) => s.step);
+  const stockMap = useStock((s) => s.remaining);
+  const ready = cartReady && checkoutReady;
   const setStep = useCheckout((s) => s.setStep);
   const details = useCheckout((s) => s.details);
 
@@ -43,6 +48,13 @@ export function CheckoutFlow() {
     [setStep],
   );
 
+  // Keep the URL hash in step with guard redirects (no new history entry)
+  useEffect(() => {
+    if (!ready || step === "success") return;
+    const want = step === "cart" ? "" : `#${step}`;
+    if (location.hash !== want) history.replaceState(null, "", `${location.pathname}${want}`);
+  }, [step, ready]);
+
   useEffect(() => {
     const onPop = () => {
       const h = location.hash.replace("#", "") as Step;
@@ -53,10 +65,10 @@ export function CheckoutFlow() {
   }, [setStep]);
 
   // Guard against impossible states after rehydration (adjusting state during render)
-  const ready = cartReady && checkoutReady;
   if (ready) {
     if (step === "success" && lines.length > 0) setStep("cart");
     else if (step === "payment" && Object.keys(validateDetails(details)).length > 0) setStep("details");
+    else if ((step === "details" || step === "payment") && overStock(lines, stockMap).length > 0) setStep("cart");
   }
 
   if (!ready) return <CheckoutSkeleton label={t.checkout.loading} />;
@@ -68,7 +80,7 @@ export function CheckoutFlow() {
       <StepHeader step={step} onBack={step === "cart" ? undefined : () => history.back()} />
       {step === "cart" && <CartStep onNext={() => go("details")} />}
       {step === "details" && <DetailsStep onNext={() => go("payment")} />}
-      {step === "payment" && <PaymentStep onSent={() => go("success", true)} />}
+      {step === "payment" && <PaymentStep onSent={() => go("success", true)} onBack={(s) => go(s)} />}
     </div>
   );
 }
@@ -173,10 +185,10 @@ function StepLayout({
   );
 }
 
-function ActionButton({ label, total, onClick }: { label: string; total: number; onClick: () => void }) {
+function ActionButton({ label, total, onClick, disabled }: { label: string; total: number; onClick: () => void; disabled?: boolean }) {
   const { price } = useI18n();
   return (
-    <Button size="lg" className="w-full justify-between" onClick={onClick}>
+    <Button size="lg" className="w-full justify-between" onClick={onClick} disabled={disabled}>
       <span>{label}</span>
       <span>{price(total)}</span>
     </Button>
@@ -188,10 +200,22 @@ function CartStep({ onNext }: { onNext: () => void }) {
   const lines = useCart((s) => s.lines);
   const priced = priceLines(lines);
   const totals = computeTotals(lines);
+  const stockMap = useStock((s) => s.remaining);
+  const blocked = overStock(lines, stockMap).length > 0;
   return (
     <StepLayout
       aside={<Totals totals={totals} />}
-      action={<ActionButton label={t.checkout.toDetails} total={totals.total} onClick={onNext} />}
+      action={
+        <div className="flex flex-col gap-2">
+          {blocked && (
+            <p role="alert" className="flex items-center gap-2 caption-4 text-danger">
+              <WarningCircle size={16} aria-hidden />
+              {t.cart.fixToContinue}
+            </p>
+          )}
+          <ActionButton label={t.checkout.toDetails} total={totals.total} onClick={onNext} disabled={blocked} />
+        </div>
+      }
     >
       <div className="flex items-center justify-between">
         <h2 className="title-1 text-brand-900">
@@ -371,7 +395,7 @@ function DetailsStep({ onNext }: { onNext: () => void }) {
   );
 }
 
-function PaymentStep({ onSent }: { onSent: () => void }) {
+function PaymentStep({ onSent, onBack }: { onSent: () => void; onBack: (s: Step) => void }) {
   const { t, locale, price, num } = useI18n();
   const lines = useCart((s) => s.lines);
   const clearCart = useCart((s) => s.clear);
@@ -381,6 +405,11 @@ function PaymentStep({ onSent }: { onSent: () => void }) {
   const setLastOrder = useCheckout((s) => s.setLastOrder);
   const screenshot = useUI((s) => s.screenshot);
   const [missing, setMissing] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const setRemaining = useStock((s) => s.setRemaining);
+  const showToast = useUI((s) => s.showToast);
+  const reloadStock = useStock((s) => s.load);
   const uploadRef = useRef<HTMLInputElement>(null);
   const totals = computeTotals(lines);
 
@@ -388,43 +417,77 @@ function PaymentStep({ onSent }: { onSent: () => void }) {
     if (!ref) setRef(generateOrderRef());
   }, [ref, setRef]);
 
-  const phone = validateEgyptianMobile(details.phone);
-  const order = useMemo(() => {
-    if (!ref || !phone.valid) return null;
-    return createOrder({
-      ref,
-      lines,
-      locale,
-      dict: t,
-      customer: { name: details.name, phoneE164: phone.e164, address: details.address, notes: details.notes },
-    });
-  }, [ref, phone, lines, locale, t, details]);
-
-  function onSend(e: React.MouseEvent) {
-    if (!screenshot || !order) {
-      e.preventDefault();
+  async function onSend() {
+    if (sending) return;
+    if (!screenshot) {
       setMissing(true);
       uploadRef.current?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    // Let the link open WhatsApp, then move to the instructions screen
+    setSending(true);
+    setError(null);
+    // The server saves the order and reserves today's stock, then returns the WhatsApp message
+    const res = await placeOrder({ ref, locale, lines, customer: details });
+    if (!res.ok) {
+      setSending(false);
+      if (res.error.kind === "sold_out") {
+        // Show the fresh stock in the cart, where the customer can fix quantities
+        showToast(t.payment.errors.soldOut);
+        onBack("cart");
+        setRemaining(res.error.stock);
+        return;
+      }
+      setError(res.error);
+      return;
+    }
+    const order = res.order;
     setLastOrder(order);
     setRef(null);
     clearCart();
+    void reloadStock();
     onSent();
+    // Open WhatsApp in a new tab when the browser allows it, otherwise in this tab
+    const w = window.open(order.whatsappUrl, "_blank");
+    if (w) w.opener = null;
+    else window.location.assign(order.whatsappUrl);
   }
 
   const sendLink = (
-    <a
-      href={order?.whatsappUrl ?? "#"}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={onSend}
-      className={buttonClass("primary", "lg", cn("w-full", !screenshot && "opacity-60"))}
-    >
-      <WhatsappLogo size={22} aria-hidden />
-      {t.payment.send}
-    </a>
+    <div className="flex flex-col gap-2">
+      {error && (
+        <div role="alert" className="flex flex-col gap-2 rounded-2xl bg-danger-bg p-3">
+          <p className="flex items-start gap-2 body-5 text-danger">
+            <WarningCircle size={20} className="mt-0.5 shrink-0" aria-hidden />
+            {error.kind === "sold_out"
+              ? t.payment.errors.soldOut
+              : error.kind === "too_many_orders"
+                ? t.payment.errors.tooMany
+                : error.kind === "invalid"
+                  ? t.payment.errors.invalid
+                  : t.payment.errors.network}
+          </p>
+          {(error.kind === "sold_out" || error.kind === "invalid") && (
+            <Button variant="secondary" size="sm" className="self-start" onClick={() => onBack(error.kind === "sold_out" ? "cart" : "details")}>
+              {error.kind === "sold_out" ? t.payment.errors.backToCart : t.payment.errors.backToDetails}
+            </Button>
+          )}
+        </div>
+      )}
+      <Button
+        size="lg"
+        onClick={onSend}
+        aria-busy={sending || undefined}
+        disabled={sending}
+        className={cn("w-full", !screenshot && "opacity-60")}
+      >
+        {sending ? (
+          <span className="size-5 animate-spin rounded-full border-2 border-cream/40 border-t-cream" aria-hidden />
+        ) : (
+          <WhatsappLogo size={22} aria-hidden />
+        )}
+        {sending ? t.payment.sending : error?.kind === "network" ? t.payment.errors.retry : t.payment.send}
+      </Button>
+    </div>
   );
 
   return (

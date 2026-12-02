@@ -36,7 +36,7 @@ export function generateOrderRef(date: Date = new Date(), random?: (n: number) =
     random ??
     ((n: number) => {
       const a = new Uint8Array(n);
-      globalThis.crypto.getRandomValues(a);
+      crypto.getRandomValues(a);
       return a;
     });
   const yy = String(date.getFullYear()).slice(-2);
