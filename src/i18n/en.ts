@@ -6,7 +6,7 @@ export const en: Dictionary = {
     title: "Bakery House | Homemade bakery & desserts, order online",
     titleTemplate: "%s | Bakery House",
     description:
-      "Donuts, breakfast boxes, honey cake and homemade desserts from Bakery House. Order from the menu, pay with Vodafone Cash and confirm on WhatsApp.",
+      "Donuts, breakfast boxes, honey cake and homemade desserts from Bakery House in Hosh Essa. Order from the menu, pay with Vodafone Cash and confirm on WhatsApp.",
     menuTitle: "Menu",
     menuDescription:
       "The Bakery House menu: sweet and savory donuts, breakfast boxes, cakes and homemade desserts. Order online and pay with Vodafone Cash.",
@@ -43,6 +43,7 @@ export const en: Dictionary = {
     cta: "Order from the menu",
     proof: "Pay with Vodafone Cash, confirm on WhatsApp",
     deliveryChip: "Delivery",
+    area: "We currently deliver within Hosh Essa only",
     imageAlt: "A Bakery House honey cake, cut open to show its layers",
     secondImageAlt: "A Bakery House assorted chocolate box",
   },
@@ -92,7 +93,7 @@ export const en: Dictionary = {
     items: [
       {
         q: "Where do you deliver?",
-        a: "Enter your address when you order and we will confirm on WhatsApp whether your area is covered before we start on your order.",
+        a: "For now we deliver within Hosh Essa only. If you are outside Hosh Essa, message us on WhatsApp before ordering and we will see how we can help.",
       },
       { q: "How much is delivery?", a: "Delivery is 15 EGP per order, shown on its own line in your cart total." },
       {
@@ -136,6 +137,10 @@ export const en: Dictionary = {
     contact: "Contact us",
     whatsapp: "WhatsApp",
     follow: "Follow us",
+    groups: "WhatsApp groups",
+    groupsHint: "Hear about offers and new products first",
+    group: (n: number) => `Group ${n}`,
+    chatUs: "Chat with us on WhatsApp",
     privacy: "Privacy policy",
     terms: "Terms and conditions",
     rights: "All rights reserved.",
@@ -143,7 +148,7 @@ export const en: Dictionary = {
   menu: {
     eyebrow: "Bakery House menu",
     title: "Menu",
-    subtitle: "Pick what you are craving. Delivery is 15 EGP per order.",
+    subtitle: "Pick what you are craving. Delivery is 15 EGP within Hosh Essa.",
     categories: "Menu categories",
     add: "Add",
     choose: "Choose",
@@ -213,7 +218,8 @@ export const en: Dictionary = {
     phonePlaceholder: "01X XXXX XXXX",
     phoneHint: "Egyptian number starting with 010, 011, 012 or 015",
     address: "Delivery address",
-    addressPlaceholder: "Area, street, building number, floor and apartment",
+    addressPlaceholder: "Street, house or building number, floor and a nearby landmark",
+    addressHint: "We currently deliver within Hosh Essa only",
     notes: "Notes",
     notesOptional: "Optional",
     notesPlaceholder: "Preferred delivery time, a landmark, or any ingredient allergy",

@@ -20,14 +20,18 @@ export const business = {
   /** Flat delivery fee in EGP, added once per order. */
   deliveryFee: 15,
 
-  /**
-   * Social links. Set to null to hide. The printed menu shows Facebook and
-   * Instagram icons but the actual page links have not been provided yet.
-   */
-  social: {
-    facebook: null as string | null,
-    instagram: null as string | null,
-  },
+  /** Social accounts shown in the footer and the mobile menu. Remove an entry to hide it. */
+  social: [
+    { id: "instagram", label: "Instagram", handle: "bakeryhouse_11", url: "https://www.instagram.com/bakeryhouse_11/" },
+    { id: "tiktok", label: "TikTok", handle: "bakery.house2", url: "https://www.tiktok.com/@bakery.house2" },
+    { id: "facebook", label: "Facebook", handle: "bakes.house.2025", url: "https://www.facebook.com/bakes.house.2025" },
+  ],
+
+  /** WhatsApp community groups (offers and new products). */
+  whatsappGroups: [
+    "https://chat.whatsapp.com/GmcrubZ2BSL9s9AQkdaFPF",
+    "https://chat.whatsapp.com/I9LA3AHZVxR0R3rlzOyQkC",
+  ],
 
   /** Screenshot upload rules. */
   upload: {

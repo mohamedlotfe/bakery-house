@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Basket, CheckCircle, Gift, Leaf, Plus, ShoppingBag, CreditCard, UserList, WhatsappLogo, Timer, Lightning } from "@phosphor-icons/react";
+import { MapPin, ArrowLeft, ArrowRight, Basket, CheckCircle, Gift, Leaf, Plus, ShoppingBag, CreditCard, UserList, WhatsappLogo, Timer, Lightning } from "@phosphor-icons/react";
 import { featuredIds, getProduct, type Product } from "@/data/menu";
 import { business } from "@/config/business";
 import { useI18n } from "@/i18n/provider";
@@ -55,6 +55,10 @@ function Hero() {
             {t.hero.proof}
           </p>
         </div>
+        <p className="inline-flex items-center gap-2 self-start rounded-full bg-brand-50 px-3 py-2 caption-1 text-brand-800">
+          <MapPin size={18} aria-hidden />
+          {t.hero.area}
+        </p>
       </div>
 
       <div className="relative mx-auto w-full max-w-md lg:max-w-none">

@@ -133,7 +133,7 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
       setUpdatedAt(new Date().toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }));
     } catch (err) {
       if (err instanceof AdminError && err.code === "unauthorized") onLogout();
-      else setError(T.network);
+      else setError(err instanceof AdminError && err.code === "admin_not_configured" ? T.notConfigured : T.network);
     }
   }, [password, day, onLogout]);
 

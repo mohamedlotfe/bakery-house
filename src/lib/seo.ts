@@ -63,7 +63,8 @@ export function landingJsonLd(locale: Locale) {
       servesCuisine: ["Bakery", "Desserts"],
       paymentAccepted: "Vodafone Cash",
       currenciesAccepted: "EGP",
-      areaServed: { "@type": "Country", name: "Egypt" },
+      areaServed: { "@type": "City", name: locale === "ar" ? "حوش عيسى" : "Hosh Essa", containedInPlace: { "@type": "Country", name: "Egypt" } },
+      sameAs: business.social.map((s) => s.url),
       hasMenu: new URL(localePath(locale, "/menu/"), business.siteUrl).toString(),
       makesOffer: featuredIds.map((id) => {
         const p = getProduct(id)!;

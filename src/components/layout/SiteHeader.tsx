@@ -8,6 +8,7 @@ import { business } from "@/config/business";
 import { cn } from "@/lib/cn";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { CartButton } from "./CartButton";
+import { SocialIcon } from "./SocialIcon";
 import { buttonClass } from "../ui/Button";
 
 function stripLocale(p: string) {
@@ -141,6 +142,20 @@ export function SiteHeader() {
             className="mt-auto flex flex-col gap-3 animate-pop"
             style={{ animationDelay: "300ms", animationFillMode: "both" }}
           >
+            <div className="flex justify-center gap-2">
+              {business.social.map((s) => (
+                <a
+                  key={s.id}
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${s.label}: ${s.handle}`}
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-white text-brand-800 hover:bg-brand-50"
+                >
+                  <SocialIcon id={s.id} />
+                </a>
+              ))}
+            </div>
             <Link href={href("/menu/")} onClick={() => setOpen(false)} className={buttonClass("primary", "lg", "w-full")}>
               {t.nav.orderNow}
             </Link>

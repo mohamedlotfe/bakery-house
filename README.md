@@ -34,7 +34,7 @@ The site runs on Cloudflare Workers: `wrangler.jsonc` serves the static export i
 
 | What | File |
 |---|---|
-| WhatsApp number, Vodafone Cash number, delivery fee, social links | `src/config/business.ts` |
+| WhatsApp number, Vodafone Cash number, delivery fee, social links, WhatsApp groups | `src/config/business.ts` |
 | **Prices** (all in one place, each marked `confirmed` or `placeholder`) | `src/data/prices.ts` |
 | Products, categories, fillings, sauces, availability | `src/data/menu.ts` |
 | All Arabic text | `src/i18n/ar.ts` |

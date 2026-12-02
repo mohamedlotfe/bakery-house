@@ -361,7 +361,7 @@ function DetailsStep({ onNext }: { onNext: () => void }) {
             required
           />
         </Field>
-        <Field id="f-address" label={t.details.address} error={show("address")}>
+        <Field id="f-address" label={t.details.address} error={show("address")} hint={t.details.addressHint}>
           <textarea
             id="f-address"
             name="address"
@@ -373,7 +373,7 @@ function DetailsStep({ onNext }: { onNext: () => void }) {
             onChange={(e) => setDetails({ address: e.target.value })}
             onBlur={() => setTouched((s) => ({ ...s, address: true }))}
             aria-invalid={!!show("address") || undefined}
-            aria-describedby={show("address") ? "f-address-err" : undefined}
+            aria-describedby={show("address") ? "f-address-err" : "f-address-hint"}
             required
           />
         </Field>
