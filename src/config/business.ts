@@ -7,7 +7,7 @@ export const business = {
   brandNameAr: "بيكري هاوس",
 
   /** Public site URL, used for SEO tags and the sitemap. Replace before launch. */
-  siteUrl: "https://bakeryhouse.example",
+  siteUrl: "https://bakery-house.mhmdlotfy9.workers.dev",
 
   /** WhatsApp number that receives orders, international format without "+". */
   whatsappNumber: "201010907593",

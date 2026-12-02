@@ -28,7 +28,7 @@ The site runs on Cloudflare Workers: `wrangler.jsonc` serves the static export i
 - Cloudflare builds every push to `main` with `npm run build`, then `npx wrangler deploy`.
 - **Database:** on the first deploy Wrangler creates the D1 database `bakery-house-db` and binds it as `DB`. Tables are created automatically on the first API request.
 - **Admin password:** in the Cloudflare dashboard open the Worker → Settings → Variables and Secrets → Add → type **Secret**, name `ADMIN_PASSWORD`. Deploys never delete secrets.
-- Set `siteUrl` in `src/config/business.ts` to the live address.
+- `siteUrl` in `src/config/business.ts` is the live address (used for SEO tags and the sitemap). Update it if you add a custom domain.
 
 ## Where to change things
 
